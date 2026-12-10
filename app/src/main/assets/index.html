@@ -423,6 +423,33 @@ button.day-title:active,button.day-title.is-pressed{
   border-radius:24px;margin-top:10px;
 }
 
+/* ── Офлайн-плашка и «сделано» в ДЗ ── */
+#offbar{
+  flex:0 0 auto;display:none;align-items:center;justify-content:center;gap:8px;
+  padding:6px 12px;padding-top:max(6px, env(safe-area-inset-top));
+  background:var(--md-sys-color-surface-container-highest);
+  color:var(--md-sys-color-on-surface-variant);
+  font-size:12px;line-height:16px;font-weight:600;
+}
+#offbar.show{display:flex}
+#offbar svg{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#offbar.show+#v{padding-top:12px}
+.hw-check{
+  flex:0 0 auto;width:26px;height:26px;margin-top:2px;padding:0;border-radius:50%;
+  border:2px solid var(--md-sys-color-on-surface-variant);background:transparent;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  color:var(--md-sys-color-on-primary);
+  transition:background .18s var(--effects),border-color .18s var(--effects),transform .26s var(--spring);
+}
+.hw-check:active{transform:scale(.88)}
+.hw-check svg{width:16px;height:16px;fill:currentColor;opacity:0;transition:opacity .15s}
+.hw-check.on{background:var(--md-sys-color-primary);border-color:var(--md-sys-color-primary)}
+.hw-check.on svg{opacity:1}
+.list-row.hw-done .list-title{text-decoration:line-through;opacity:.5}
+.list-row.hw-done .list-meta{opacity:.5}
+.hw-link.done{opacity:.5;text-decoration:line-through}
+.hw-hint{margin:10px 4px 0;font-size:12px;line-height:17px;color:var(--md-sys-color-on-surface-variant)}
+
 /* Generic list items */
 .list-card{
   background:var(--md-sys-color-surface-container);
@@ -1623,6 +1650,7 @@ nav#nav{
 </style>
 </head>
 <body>
+<div id="offbar" role="status" aria-live="polite"></div>
 <div id="v"></div>
 <nav id="nav" role="tablist"></nav>
 <script>
@@ -1648,7 +1676,7 @@ const S={
   tab:'day',off:0,
   sg:(function(){const v=ls(USER_SG_KEY);return v==='1'?'1':v==='2'?'2':'0'})(),
   srv:ls('srv')||DEFAULT_SERVER,
-  key:APP_KEY,stale:false
+  key:APP_KEY,stale:false,offline:false
 };
 const TABS=[
   ['day','Расписание'],
@@ -3169,19 +3197,107 @@ const http=u=>new Promise((ok,no)=>{
   Android.get(id,u);
 });
 
+/* ─── Офлайн-снимок ─────────────────────────────────────────────────────
+   При каждом заходе с интернетом качаем meta + расписание на SNAP_DAYS дней
+   (сегодня и два дня вперёд) для всех подгрупп. Если всё скачалось — старый
+   снимок и старый кеш удаляются и заменяются новым. Без интернета берём из него. */
+const SNAP_KEY='snap:v2';
+const SNAP_DAYS=3;
+const SNAP_MIN_GAP=30*60*1000;
+function dateKey(off){
+  const d=new Date();d.setDate(d.getDate()+(Number(off)||0));
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function snapLoad(){
+  try{
+    const o=JSON.parse(localStorage.getItem(SNAP_KEY)||'null');
+    return o&&typeof o==='object'?o:null;
+  }catch(e){return null}
+}
+function snapGet(path,p){
+  const sn=snapLoad();
+  if(!sn||sn.srv!==S.srv)return null;
+  if(path==='/meta')return sn.meta||null;
+  if(path==='/day')return sn.days&&sn.days[dateKey(p&&p.off)+'|'+String((p&&p.sg)||0)]||null;
+  return null;
+}
+function purgeLegacyCache(){
+  try{
+    const doomed=[];
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(k&&k.indexOf('c:/')===0)doomed.push(k);
+    }
+    doomed.forEach(k=>localStorage.removeItem(k));
+  }catch(e){}
+}
+function fmtClock(ts){
+  const d=new Date(ts);
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+function paintOffbar(){
+  const b=document.getElementById('offbar');
+  if(!b)return;
+  if(!S.offline){b.classList.remove('show');b.replaceChildren();return}
+  const sn=snapLoad();
+  const svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.innerHTML='<path d="M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8a15 15 0 0 0-8.4-3.7M5.5 12.5a10 10 0 0 1 3.1-1.9M18.5 12.5a10 10 0 0 0-3.2-2M8.8 16.2a5 5 0 0 1 2.2-1.1M15.2 16.2a5 5 0 0 0-.9-.7"/><circle cx="12" cy="19.5" r=".6"/><path d="M3 3l18 18"/>';
+  const t=document.createElement('span');
+  t.textContent='Нет интернета'+(sn&&sn.ts?' · данные от '+fmtClock(sn.ts):' · данных в кеше нет');
+  b.replaceChildren(svg,t);
+  b.classList.add('show');
+}
+function setOffline(v){
+  v=!!v;
+  if(S.offline===v){if(v)paintOffbar();return}
+  S.offline=v;
+  paintOffbar();
+}
+let SYNCING=false;
+async function syncSnapshot(force){
+  if(SYNCING||!S.key)return false;
+  const cur=snapLoad();
+  if(!force&&cur&&cur.srv===S.srv&&Date.now()-cur.ts<SNAP_MIN_GAP&&cur.days&&cur.days[dateKey(SNAP_DAYS-1)+'|0'])return false;
+  SYNCING=true;
+  try{
+    const base=S.srv.replace(/\/$/,'');
+    const q=(path,p)=>base+path+'?'+new URLSearchParams(Object.assign({key:S.key},p));
+    const meta=await http(q('/meta',{}));
+    const days={};
+    const jobs=[];
+    for(let off=0;off<SNAP_DAYS;off++){
+      ['0','1','2'].forEach(sg=>{
+        const k=dateKey(off)+'|'+sg;
+        jobs.push(http(q('/day',{off,sg})).then(d=>{days[k]=d}));
+      });
+    }
+    await Promise.all(jobs);
+    /* всё скачалось → заменяем старый снимок целиком и чистим старый кеш */
+    localStorage.setItem(SNAP_KEY,JSON.stringify({ts:Date.now(),srv:S.srv,meta,days}));
+    purgeLegacyCache();
+    hwPrune(meta&&meta.hw);
+    setOffline(false);
+    return true;
+  }catch(e){
+    return false; /* старый снимок остаётся нетронутым */
+  }finally{
+    SYNCING=false;
+  }
+}
+
 async function api(path,p={}){
   const u=S.srv.replace(/\/$/,'')+path+'?'+new URLSearchParams(Object.assign({key:S.key},p));
-  const ck='c:'+path+JSON.stringify(p);
   try{
     const d0=await http(u);
-    ls(ck,JSON.stringify(d0));
+    setOffline(false);
     return applyOvr(path,p,d0);
   }catch(e){
-    const c=ls(ck);
-    if(c && String(e.message)!=='403'){
-      S.stale=true;
-      return applyOvr(path,p,JSON.parse(c));
-    }
+    if(String(e.message)==='403')throw e;
+    const c=snapGet(path,p);
+    /* плашку «нет интернета» включает только настоящий сетевой сбой (код 0), не 404/500 */
+    if(!/^[1-9]\d\d$/.test(String(e&&e.message)))setOffline(true);
+    if(c)return applyOvr(path,p,c);
     throw e;
   }
 }
@@ -3823,7 +3939,7 @@ function req(key,path,p,store){
   BUSY[key]=pr;
   return pr;
 }
-function fetchMeta(){return req('meta','/meta',{},d=>{CACHE.meta=d})}
+function fetchMeta(){return req('meta','/meta',{},d=>{CACHE.meta=d;if(!S.offline)hwPrune(d&&d.hw)})}
 function fetchDay(off,sg){
   return req('day:'+sg+'|'+off,'/day',{off:off,sg:sg},d=>{CACHE.day[sg+'|'+off]=d});
 }
@@ -3962,7 +4078,8 @@ function lessonGroup(lessons,heroInfo){
       main.append(el('div','badge change','Замена'+(l.orig&&l.orig!==l.subject?', было: '+l.orig:'')));
     }
     if(l.hw&&/^https?:\/\//.test(l.hw.link)){
-      const hb=el('button','hw-link','Домашка от '+l.hw.time);
+      const hwd=hwIsDone(l.hw);
+      const hb=el('button','hw-link'+(hwd?' done':''),(hwd?'✓ ':'')+'Домашка от '+l.hw.time);
       hb.type='button';
       hb.onclick=ev=>{ev.stopPropagation();openUrl(l.hw.link)};
       main.append(hb);
@@ -3981,10 +4098,36 @@ function lessonGroup(lessons,heroInfo){
 }
 
 function buildLessonList(dy,info){
-  if(!dy)return skeletonList(3);
+  if(!dy)return S.offline?el('div','empty-card','Этого дня нет в офлайн-кеше. Подключись к интернету — он обновится сам.'):skeletonList(3);
   const lessons=dy.lessons||[];
   if(!lessons.length)return el('div','empty-card','Пар нет');
   return lessonGroup(lessons,info);
+}
+
+/* ─── ДЗ: отметки «сделано» хранятся только на устройстве ───────────────
+   Когда в боте ДЗ удаляют, оно пропадает из meta.hw — и отметка стирается. */
+const HW_DONE_KEY='hw:done';
+function hwKey(h){
+  if(!h)return '';
+  return /^https?:\/\//.test(h.link||'')?String(h.link)+'|'+(h.time||''):String(h.name||'')+'|'+(h.time||'');
+}
+function hwDoneLoad(){
+  try{const o=JSON.parse(localStorage.getItem(HW_DONE_KEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}
+}
+function hwIsDone(h){return !!hwDoneLoad()[hwKey(h)]}
+function hwToggle(h){
+  const o=hwDoneLoad(),k=hwKey(h);
+  if(!k)return false;
+  if(o[k])delete o[k];else o[k]=Date.now();
+  try{localStorage.setItem(HW_DONE_KEY,JSON.stringify(o))}catch(e){}
+  return !!o[k];
+}
+function hwPrune(list){
+  if(!Array.isArray(list))return;
+  const o=hwDoneLoad(),alive=new Set(list.map(hwKey));
+  let ch=false;
+  Object.keys(o).forEach(k=>{if(!alive.has(k)){delete o[k];ch=true}});
+  if(ch)try{localStorage.setItem(HW_DONE_KEY,JSON.stringify(o))}catch(e){}
 }
 
 function vHw(m){
@@ -3999,11 +4142,25 @@ function vHw(m){
     return w;
   }
   const card=el('div','list-card');
-  items.forEach(h=>{
-    const row=el('div','list-row');
+  const doneMap=hwDoneLoad();
+  /* невыполненное сверху, выполненное внизу; порядок внутри групп сохраняется */
+  const sorted=items.map((h,i)=>({h,i,d:!!doneMap[hwKey(h)]}))
+    .sort((a,b)=>(a.d-b.d)||(a.i-b.i));
+  sorted.forEach(({h,d})=>{
+    const row=el('div','list-row'+(d?' hw-done':''));
+    const chk=el('button','hw-check'+(d?' on':''));
+    chk.type='button';
+    chk.setAttribute('aria-label','Отметить выполненным');
+    chk.setAttribute('aria-pressed',d?'true':'false');
+    chk.append(svgIcon('check'));
+    chk.onclick=()=>{
+      hwToggle(h);
+      swapPage(vHw(m),null,true);
+    };
     const left=el('div');
+    left.style.flex='1';
     left.append(el('div','list-title hw-name',h.name),el('div','list-meta',h.time||''));
-    row.append(left);
+    row.append(chk,left);
     if(/^https?:\/\//.test(h.link)){
       const b=el('button','text-btn','Открыть');
       b.type='button';b.onclick=()=>openUrl(h.link);
@@ -4012,6 +4169,7 @@ function vHw(m){
     card.append(row);
   });
   w.append(card);
+  w.append(el('div','hw-hint','Отметки «сделано» хранятся только на этом устройстве и сами пропадут, когда ДЗ удалят в боте.'));
   return w;
 }
 
@@ -4760,7 +4918,7 @@ function paintDay(dir,opts){
   const nx=S.off===0?getNext(S.sg):null;
   const info=heroInfoFor(m,dy,nx,S.off);
   updateDayTop();
-  const s=sig({o:S.off,g:S.sg,w:m?m.week:null,d:dy?dy.date:null,l:dy?dy.lessons:null,n:nx,m:info.mode,p:info.pair,b:info.badge});
+  const s=sig({o:S.off,g:S.sg,w:m?m.week:null,d:dy?dy.date:null,l:dy?dy.lessons:null,n:nx,m:info.mode,p:info.pair,b:info.badge,x:S.offline});
   if(s===DAY.sig&&!opts.force)return;
   DAY.sig=s;
   const wasEmpty=!DAY.hasData;
@@ -4923,7 +5081,10 @@ async function refreshDay(){
     maybePreloadImages();
     paintDay(0,{soft:true});
   }catch(e){
-    if(S.tab==='day'&&S.off===off&&S.sg===sg)onError(e);
+    if(S.tab==='day'&&S.off===off&&S.sg===sg){
+      if(S.offline)paintDay(0,{soft:true});
+      onError(e);
+    }
   }
 }
 
@@ -5324,8 +5485,25 @@ window.__back=()=>{
 
 applyThemeColor(accentHex());
 boot();
-setInterval(()=>{if(!document.hidden&&S.key)refreshCurrent()},30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.key){tickClock();refreshCurrent()}});
+/* при каждом заходе с интернетом: свежий снимок на 2 дня вперёд, старый удаляется */
+syncSnapshot(true).then(ok=>{if(ok)refreshCurrent()});
+setInterval(()=>{
+  if(document.hidden||!S.key)return;
+  refreshCurrent();
+  syncSnapshot(false);
+},30000);
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&S.key){
+    tickClock();
+    refreshCurrent();
+    syncSnapshot(false);
+  }
+});
+window.addEventListener('online',()=>{
+  if(!S.key)return;
+  syncSnapshot(true).then(()=>refreshCurrent());
+});
+window.addEventListener('offline',()=>{if(snapLoad())setOffline(true)});
 
 </script>
 </body>
