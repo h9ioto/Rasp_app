@@ -2,8 +2,11 @@ package ru.pr12.school;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -108,6 +111,26 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> web.evaluateJavascript(
                         "window.__r(" + id + "," + JSONObject.quote(res) + ")", null));
             }).start();
+        }
+
+        @JavascriptInterface
+        public void setBars(final String bg, final String nav, final boolean light) {
+            runOnUiThread(() -> {
+                try {
+                    int c = Color.parseColor(bg);
+                    web.setBackgroundColor(c);
+                    getWindow().setStatusBarColor(c);
+                    View d = getWindow().getDecorView();
+                    int flags = d.getSystemUiVisibility();
+                    int mask = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                    if (Build.VERSION.SDK_INT >= 26) {
+                        mask |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                        getWindow().setNavigationBarColor(Color.parseColor(nav));
+                    }
+                    d.setSystemUiVisibility(light ? (flags | mask) : (flags & ~mask));
+                } catch (IllegalArgumentException ignored) {
+                }
+            });
         }
 
         @JavascriptInterface

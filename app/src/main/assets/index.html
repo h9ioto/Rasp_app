@@ -1617,6 +1617,9 @@ nav#nav{
   animation:rippleInk .48s var(--effects) forwards;
 }
 @keyframes rippleInk{to{transform:scale(2.6);opacity:0}}
+/* ─── Светлая тема: правки жёстко заданных цветов ─── */
+:root[data-theme="light"]{--md-sys-color-error:#B3261E;--md-sys-color-warning:#7A5200;color-scheme:light}
+:root[data-theme="light"] .notice.error{background:#F9DEDC}
 </style>
 </head>
 <body>
@@ -1720,13 +1723,17 @@ function contrastInk(hex){
 function accentHex(){
   return normalizeHex(ls('theme_accent_color'))||DEFAULT_ACCENT;
 }
+function themeMode(){
+  return ls('theme_mode')==='light'?'light':'dark';
+}
 function applyThemeColor(input){
   const hex=normalizeHex(input);
   if(!hex)return null;
   const base=hexToHsl(hex);
   const H=base.h;
   const sat=base.s<0.06?0.10:Math.max(base.s,0.42);
-  const primaryL=clamp(base.l,0.68,0.82);
+  const light=themeMode()==='light';
+  const primaryL=light?0.30:clamp(base.l,0.68,0.82);
   const root=document.documentElement;
   const set=(name,val)=>root.style.setProperty('--md-sys-color-'+name,val);
   const surf=l=>hslToHex(H,0.10,l);
@@ -1749,10 +1756,35 @@ function applyThemeColor(input){
   set('on-surface-variant',hslToHex(H,0.09,0.675));
   set('outline-variant',hslToHex(H,0.10,0.245));
 
-  const rgb=hexToRgb(primary);
+  root.dataset.theme=light?'light':'dark';
+  const bg=light?surf(0.972):surf(0.067);
+  let navBg=surf(0.120);
+  if(light){
+    set('primary',hslToHex(H,sat,0.28));
+    set('on-primary','#FFFFFF');
+    set('primary-container',hslToHex(H,sat,0.86));
+    set('on-primary-container',hslToHex(H,sat,0.14));
+    set('secondary-container',hslToHex(H,0.35,0.88));
+    set('on-secondary-container',hslToHex(H,0.35,0.16));
+    set('surface',bg);
+    set('surface-container-lowest','#FFFFFF');
+    set('surface-container-low',surf(0.950));
+    navBg=surf(0.925);
+    set('surface-container',navBg);
+    set('surface-container-high',surf(0.900));
+    set('surface-container-highest',surf(0.870));
+    set('on-surface',surf(0.100));
+    set('on-surface-variant',surf(0.300));
+    set('outline-variant',surf(0.760));
+  }
+  try{
+    if(window.Android&&window.Android.setBars)window.Android.setBars(bg,navBg,light);
+  }catch(e){}
+
+  const rgb=hexToRgb(light?hslToHex(H,sat,0.28):primary);
   root.style.setProperty('--md-accent-rgb',rgb.r+','+rgb.g+','+rgb.b);
   const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.setAttribute('content',surf(0.067));
+  if(meta)meta.setAttribute('content',bg);
 
   try{
     if(currentBar&&currentBar.syncColors){
@@ -4385,8 +4417,33 @@ function vMore(m,msg){
   const themeCard=el('div','settings-card');
   themeCard.append(
     el('div','settings-title','Оформление'),
-    el('div','settings-hint','Акцентный цвет интерфейса')
+    el('div','settings-hint','Тема и акцентный цвет')
   );
+
+  const modes=el('div','sg-options');
+  [['dark','Тёмная тема'],['light','Светлая тема']].forEach(([v,title])=>{
+    const on=themeMode()===v;
+    const opt=el('button','sg-option ripple'+(on?' on':''));
+    opt.type='button';
+    opt.dataset.mode=v;
+    opt.setAttribute('aria-pressed',on?'true':'false');
+    const main=el('div','sg-option-main');
+    main.append(el('div','sg-option-title',title));
+    const chk=el('span','sg-check');
+    chk.append(svgIcon('check'));
+    opt.append(main,chk);
+    opt.onclick=()=>{
+      ls('theme_mode',v);
+      applyThemeColor(accentHex());
+      modes.querySelectorAll('.sg-option').forEach(x=>{
+        const active=x.dataset.mode===v;
+        x.classList.toggle('on',active);
+        x.setAttribute('aria-pressed',active?'true':'false');
+      });
+    };
+    modes.append(opt);
+  });
+  themeCard.append(modes);
 
   const current=accentHex();
   const sw=el('div','swatches');
