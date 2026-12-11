@@ -2389,13 +2389,36 @@ function normSubjectName(v){
     .replace(/\s*\d+\s*п\/г.*$/,'')
     .replace(/[^а-яёa-z0-9]/g,'');
 }
+/* «Ин.яз. 2 п/г» → «Ин.яз.»; пометка подгруппы живёт отдельно, в поле sg */
+function subjBase(v){
+  return String(v||'').replace(/\s*[12]\s*п\/г\s*$/,'').trim();
+}
+function subjSg(v){
+  const m=String(v||'').match(/([12])\s*п\/г\s*$/);
+  return m?m[1]:'';
+}
+function currentViewSg(){
+  return S.sg==='1'||S.sg==='2'?S.sg:'';
+}
+/* Предмет для экрана: в режиме «Все» показываем, чья это подгруппа */
+function displaySubject(l){
+  if(!l)return '';
+  const base=subjBase(l.subject);
+  const sg=(l.sg==='1'||l.sg==='2')?l.sg:subjSg(l.subject);
+  if(sg&&!currentViewSg())return base?base+' · '+sg+' п/г':base;
+  return base;
+}
+function subjectChanged(l){
+  return !!(l&&l.changed&&l.orig&&
+    subjBase(l.orig).toLowerCase()!==subjBase(l.subject).toLowerCase());
+}
 function metaSubjectForLesson(l){
   const subs=(CACHE.meta&&CACHE.meta.subjects)||[];
   if(!l)return null;
-  const n=normSubjectName(l.subject);
-  let found=subs.find(s=>normSubjectName(s.name)===n);
+  const n=normSubjectName(subjBase(l.subject));
+  let found=subs.find(s=>normSubjectName(s.short)===n||normSubjectName(s.name)===n);
   if(!found)found=subs.find(s=>{
-    const m=normSubjectName(s.name);
+    const m=normSubjectName(s.short)||normSubjectName(s.name);
     return !!m&&!!n&&(n.indexOf(m)===0||m.indexOf(n)===0);
   });
   if(!found&&/физкультур|физра/i.test(l.subject||''))
@@ -2448,7 +2471,7 @@ function openLessonSheet(l,dy){
   const hm=el('div','sheet-head-main');
   const pair=l.pair?String(l.pair)+' пара':'Пара';
   hm.append(el('div','sheet-eyebrow',pair+(l.time?' · '+l.time:'')));
-  hm.append(el('h2','sheet-title',l.subject||metaSub&&metaSub.name||'Пара'));
+  hm.append(el('h2','sheet-title',displaySubject(l)||metaSub&&metaSub.name||'Пара'));
   const sub=[l.time,l.cancelled?'Отменена':(l.changed?'Замена':'')].filter(Boolean).join(' · ');
   if(sub)hm.append(el('div','sheet-sub',sub));
   const close=el('button','sheet-close');
@@ -2595,6 +2618,10 @@ function openPasswordDialog(){
 
 /* ─── Admin panel: server + week editor ─────────────────────────────── */
 const ADMIN={days:[],sel:0,root:null,body:null,busy:false,deleted:null,keyHandler:null,serverDirty:false};
+/* дни, которые реально загрузились: не отправляем пустышку вместо упавшего запроса */
+function adminSendDays(){
+  return (ADMIN.days||[]).filter(d=>d&&d.ok!==false);
+}
 function dayChipLabel(off){
   const d=new Date();
   d.setDate(d.getDate()+off);
@@ -2641,6 +2668,30 @@ function adminFreePair(day){
   while(used.has(n))n++;
   return n;
 }
+/* одна и та же пара не может дважды относиться к одной подгруппе */
+function adminSameSlot(day,l,pair,sg){
+  return day.lessons.some(x=>x!==l&&
+    Number(x.pair)===Number(pair)&&
+    String(x.sg||'all')===String(sg||'all'));
+}
+function adminBaseSubject(day,pair,sg){
+  const b=baseLoad()[dkey(day&&day.date)];
+  if(!b||!Array.isArray(b.lessons))return '';
+  const hit=b.lessons.find(x=>Number(x.pair)===Number(pair)&&
+    String(x.sg||'all')===String(sg||'all'));
+  return hit?(hit.subject||''):'';
+}
+function adminToggleCancel(day,l){
+  if(l.cancelled){
+    l.cancelled=false;
+    l.changed=false;
+    l.orig=null;
+  }else{
+    l.orig=adminBaseSubject(day,l.pair,l.sg)||l.orig||l.subject||'Отменена';
+    l.cancelled=true;
+  }
+  renderAdmin();
+}
 function normalizeAdminDay(d,off){
   const out={
     off,
@@ -2650,28 +2701,41 @@ function normalizeAdminDay(d,off){
     lessons:[]
   };
   ((d&&d.lessons)||[]).forEach(l=>{
-    out.lessons.push({
-      pair:Number(l.pair)>0?Number(l.pair):0,
-      subject:l.subject||'',
-      teacher:l.teacher||'',
-      room:l.room||'',
-      cancelled:!!l.cancelled,
-      changed:!!l.changed,
-      orig:l.orig||null,
-      sg:(l.sg==='1'||l.sg==='2')?l.sg:'all',
-      time:l.time||''
-    });
+    out.lessons.push(normalizeAdminLesson(l));
   });
   renumberAdminDay(out);
   return out;
 }
+function normalizeAdminLesson(l){
+  const marker=subjSg(l&&l.subject);
+  const base=subjBase(l&&l.subject);
+  const ref=base?adminMetaSubject(base):null;
+  return {
+    pair:Number(l&&l.pair)>0?Number(l.pair):0,
+    subject:(ref&&adminSubjectShort(ref))||base,
+    teacher:(l&&l.teacher)||'',
+    room:(l&&l.room)||'',
+    cancelled:!!(l&&l.cancelled),
+    changed:!!(l&&l.changed),
+    orig:(l&&l.orig)||null,
+    sg:(l&&(l.sg==='1'||l.sg==='2'))?l.sg:(marker||'all'),
+    time:(l&&l.time)||''
+  };
+}
+function adminSubjectShort(s){
+  return subjBase(s&&(s.short||s.name));
+}
 function adminMetaSubject(name){
-  return ((CACHE.meta&&CACHE.meta.subjects)||[]).find(s=>s.name===name)||null;
+  const n=normSubjectName(name);
+  if(!n)return null;
+  return ((CACHE.meta&&CACHE.meta.subjects)||[]).find(s=>
+    normSubjectName(adminSubjectShort(s))===n||normSubjectName(s.name)===n)||null;
 }
 function adminSubjectOptions(select,current){
   const names=[];
   ((CACHE.meta&&CACHE.meta.subjects)||[]).forEach(s=>{
-    if(s.name&&names.indexOf(s.name)<0)names.push(s.name);
+    const n=adminSubjectShort(s);
+    if(n&&names.indexOf(n)<0)names.push(n);
   });
   if(current&&names.indexOf(current)<0)names.unshift(current);
   const empty=document.createElement('option');
@@ -2726,6 +2790,8 @@ function closeAdmin(){
 async function loadAdminWeek(){
   if(!ADMIN.body)return;
   ADMIN.body.replaceChildren(el('div','admin-empty','Загрузка недели…'));
+  if(!CACHE.meta){try{await fetchMeta()}catch(e){}}
+  if(!ADMIN.body)return;
   const jobs=[];
   for(let i=0;i<7;i++)jobs.push(api('/day',{off:i,sg:0}).catch(()=>null));
   const res=await Promise.all(jobs);
@@ -2815,6 +2881,8 @@ function renderAdmin(){
   const day=ADMIN.days[ADMIN.sel];
   if(!day){
     wc.append(el('div','admin-empty','Нет данных'));
+  }else if(day.ok===false){
+    wc.append(el('div','admin-empty','День не загрузился. Проверьте связь с сервером и откройте админку заново.'));
   }else{
     if(!day.lessons.length)wc.append(el('div','admin-empty','Пар нет — добавьте первую'));
     day.lessons.forEach((l,idx)=>wc.append(adminLessonCard(day,l,idx)));
@@ -2841,7 +2909,7 @@ function renderAdmin(){
 async function resetAdminSchedule(){
   if(ADMIN.busy)return;
   const d=ADMIN.days[ADMIN.sel];
-  if(!d)return;
+  if(!d||d.ok===false)return;
   ADMIN.busy=true;
   const b=baseLoad()[dkey(d.date)];
   if(b&&b.lessons&&b.lessons.length){
@@ -2881,7 +2949,13 @@ function adminLessonCard(day,l,idx){
   }
   pairSel.value=String(l.pair||1);
   pairSel.onchange=()=>{
-    l.pair=Number(pairSel.value);
+    const p=Number(pairSel.value);
+    if(adminSameSlot(day,l,p,l.sg||'all')){
+      pairSel.value=String(l.pair||1);
+      showSnackbar('Пара '+p+' уже занята этой подгруппой');
+      return;
+    }
+    l.pair=p;
     adminTouch(l);
     renumberAdminDay(day);
     renderAdmin();
@@ -2912,12 +2986,17 @@ function adminLessonCard(day,l,idx){
   sel.className='admin-select';
   adminSubjectOptions(sel,l.subject);
   sel.onchange=()=>{
+    const same=normSubjectName(sel.value)===normSubjectName(l.subject);
     l.subject=sel.value;
     adminTouch(l);
-    const ms=adminMetaSubject(l.subject);
-    if(ms){
-      l.teacher=ms.teacher||l.teacher;
-      l.room=ms.room||l.room;
+    /* если предмет не сменился по сути (например, поменяли только пометку
+       подгруппы), не затираем уже выставленные преподавателя и кабинет */
+    if(!same){
+      const ms=adminMetaSubject(l.subject);
+      if(ms){
+        l.teacher=ms.teacher||l.teacher;
+        l.room=ms.room||l.room;
+      }
     }
     renderAdmin();
   };
@@ -2951,10 +3030,29 @@ function adminLessonCard(day,l,idx){
     sg.append(o);
   });
   sg.value=l.sg||'all';
-  sg.onchange=()=>{l.sg=sg.value;adminTouch(l);renumberAdminDay(day);renderAdmin()};
+  sg.onchange=()=>{
+    const v=sg.value;
+    if(adminSameSlot(day,l,l.pair,v)){
+      sg.value=l.sg||'all';
+      showSnackbar('У пары '+l.pair+' уже есть '+(v==='all'?'общий урок':v+' п/г'));
+      return;
+    }
+    l.sg=v;
+    adminTouch(l);
+    renumberAdminDay(day);
+    renderAdmin();
+  };
   f4.append(sg);
   row.append(f3,f4);
   card.append(row);
+
+  const acts=el('div','admin-row');
+  const toggle=el('button','admin-btn ghost'+(l.cancelled?'':' danger'),
+    l.cancelled?'Вернуть пару':'Отменить пару');
+  toggle.type='button';
+  toggle.onclick=()=>adminToggleCancel(day,l);
+  acts.append(toggle);
+  card.append(acts);
 
   return card;
 }
@@ -3021,7 +3119,14 @@ function ovrSave(days){
   ovrStore(o);
 }
 function ovrSame(a,b){
-  const f=l=>(l||[]).map(x=>[x.pair,x.subject||'',x.room||'',x.teacher||'',x.cancelled?1:0].join('~')).join('|');
+  const f=l=>(l||[]).map(x=>[
+    x.pair,
+    subjBase(x.subject||'').toLowerCase(),
+    String(x.sg||'all'),
+    String(x.room||'').trim(),
+    String(x.teacher||'').trim(),
+    x.cancelled?1:0
+  ].join('~')).join('|');
   return f(a)===f(b);
 }
 function applyOvr(path,p,d){
@@ -3054,7 +3159,7 @@ function cacheAdminDay(day){
 }
 function formatWeekNote(){
   const lines=['📅 Расписание на неделю (приложение)'];
-  ADMIN.days.forEach(d=>{
+  adminSendDays().forEach(d=>{
     lines.push('');
     lines.push(d.weekday+' '+d.date);
     d.lessons.forEach(l=>{
@@ -3087,7 +3192,7 @@ function postJson(url,body){
   });
 }
 async function pushSchedule(){
-  const payload={week:ADMIN.days.map(adminApiDay)};
+  const payload={week:adminSendDays().map(adminApiDay)};
   const base=S.srv.replace(/\/+$/,'');
   const key=encodeURIComponent(S.key);
   try{
@@ -3115,11 +3220,12 @@ async function saveAdminWeek(btn){
     btn.disabled=true;
     btn.replaceChildren(el('span','admin-spin'),document.createTextNode('Отправляем…'));
   }
-  ADMIN.days.forEach(d=>{
+  const sendDays=adminSendDays();
+  sendDays.forEach(d=>{
     renumberAdminDay(d);
     cacheAdminDay(d);
   });
-  ovrSave(ADMIN.days);
+  ovrSave(sendDays);
   Object.keys(CACHE.day).forEach(k=>{if(k.indexOf('0|')!==0)delete CACHE.day[k]});
   try{
     const doomed=[];
@@ -3799,7 +3905,7 @@ function roomText(room){
 }
 function lessonPayload(lesson,pair,startLabel,endLabel,off,mode,badge,active){
   return {
-    mode,pair,subject:lesson?lesson.subject:'',teacher:lesson?lesson.teacher:'',
+    mode,pair,subject:lesson?displaySubject(lesson):'',teacher:lesson?lesson.teacher:'',
     room:lesson?lesson.room:'',roomText:lesson?roomText(lesson.room):'',
     startLabel,endLabel,startMs:dateAt(off,startLabel),endMs:dateAt(off,endLabel),
     badge,active
@@ -3823,7 +3929,7 @@ function detectLive(meta,dy,off,nx){
     .forEach(l=>schedules.push({b:null,pair:l.pair,lesson:l}));
   if(nx&&nx.state==='now'&&nx.subject){
     let current=schedules.find(x=>String(x.pair)===String(nx.pair));
-    const fallback={pair:nx.pair||1,subject:nx.subject,teacher:nx.teacher||'',room:nx.room||'',time:(nx.start||'08:30')+'-'+(nx.end||'10:05')};
+    const fallback={pair:nx.pair||1,subject:nx.subject,teacher:nx.teacher||'',room:nx.room||'',sg:nx.sg||'all',time:(nx.start||'08:30')+'-'+(nx.end||'10:05')};
     if(current&&!current.lesson)current.lesson=getLesson(nx.pair)||fallback;
     else if(!current)schedules.push({b:null,pair:fallback.pair,lesson:fallback});
   }
@@ -3883,7 +3989,7 @@ function getHeroInfo(meta,dy,nx,off){
     if(nx&&nx.state==='now'&&nx.subject){
       const pair=nx.pair||1,start=nx.start||'08:30',end=nx.end||'10:05';
       const lesson=(dy.lessons||[]).find(l=>String(l.pair)===String(pair)&&!l.cancelled)||{
-        pair,subject:nx.subject,teacher:nx.teacher||'',room:nx.room||'',time:start+'-'+end
+        pair,subject:nx.subject,teacher:nx.teacher||'',room:nx.room||'',sg:nx.sg||'all',time:start+'-'+end
       };
       return lessonPayload(lesson,pair,start,end,0,'lesson','СЕЙЧАС ИДЁТ · '+pair+' ПАРА',true);
     }
@@ -3895,7 +4001,7 @@ function getHeroInfo(meta,dy,nx,off){
         : (isNow?'СЕЙЧАС ИДЁТ · '+(nx.pair||1)+' ПАРА':(nx.state==='next'?'ДАЛЕЕ · '+(nx.pair||1)+' ПАРА':'ПАРЫ ЕЩЁ НЕ НАЧАЛИСЬ'));
       return {
         mode:isNow?'lesson':'waiting',pair:nx.pair||1,
-        subject:nx.subject,teacher:nx.teacher||'',room:nx.room||'',
+        subject:displaySubject({subject:nx.subject,sg:nx.sg}),teacher:nx.teacher||'',room:nx.room||'',
         roomText:nx.room_text||roomText(nx.room),
         startLabel:nx.start||'08:30',endLabel:nx.end||'10:05',
         startMs:dateAt(targetOff,nx.start||'08:30'),
@@ -4062,20 +4168,22 @@ function lessonGroup(lessons,heroInfo){
     card.style.borderRadius=groupRadius(idx,lessons.length);
     card.setAttribute('role','button');
     card.tabIndex=0;
-    card.setAttribute('aria-label',(l.subject||'Пара')+', подробнее');
+    const shownSubject=displaySubject(l);
+    card.setAttribute('aria-label',(shownSubject||'Пара')+', подробнее');
     card.onclick=()=>openLessonSheet(l);
     card.addEventListener('keydown',e=>{
       if(e.key==='Enter'||e.key===' '){e.preventDefault();openLessonSheet(l)}
     });
     const num=el('div','lesson-num',String(l.pair));
     const main=el('div','lesson-main');
-    main.append(el('div','lesson-name',l.subject));
+    main.append(el('div','lesson-name',shownSubject));
     const meta=[l.room?'каб. '+l.room:'',l.teacher||''].filter(Boolean).join(' · ');
     if(meta)main.append(el('div','lesson-meta',meta));
     if(l.cancelled){
       main.append(el('div','badge','Отменена'));
     }else if(l.changed){
-      main.append(el('div','badge change','Замена'+(l.orig&&l.orig!==l.subject?', было: '+l.orig:'')));
+      const was=subjectChanged(l)?', было: '+displaySubject({subject:l.orig,sg:l.sg}):'';
+      main.append(el('div','badge change','Замена'+was));
     }
     if(l.hw&&/^https?:\/\//.test(l.hw.link)){
       const hwd=hwIsDone(l.hw);
