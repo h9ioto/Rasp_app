@@ -125,6 +125,53 @@ body{
   font-size:15px;line-height:1.15;font-weight:600;
   color:var(--md-sys-color-primary);
 }
+.day-tools{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.search-btn{width:36px;height:36px;flex:0 0 36px}
+.search-btn svg{width:19px;height:19px}
+
+/* Поиск по расписанию */
+.search-field{display:flex;align-items:center;gap:10px;margin-top:4px}
+.search-input{
+  flex:1;min-width:0;height:50px;border:0;border-radius:18px;
+  background:var(--md-sys-color-surface-container-high);
+  color:var(--md-sys-color-on-surface);
+  padding:0 16px;font:inherit;font-size:16px;outline:none;
+}
+.search-input::placeholder{color:var(--md-sys-color-on-surface-variant)}
+.search-input:focus{box-shadow:inset 0 0 0 2px var(--md-sys-color-primary)}
+.search-sug{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.search-chip{
+  border:0;border-radius:999px;padding:7px 13px;
+  background:var(--md-sys-color-surface-container-highest);
+  color:var(--md-sys-color-on-surface);font:inherit;
+  font-size:13px;line-height:18px;font-weight:600;cursor:pointer;
+  text-transform:capitalize;
+  transition:background-color .15s var(--effects),transform .24s var(--spring);
+}
+.search-chip.on{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
+.search-chip:active{transform:scale(.95)}
+.search-res{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.search-card{
+  background:var(--md-sys-color-surface-container);
+  border-radius:20px;padding:14px 16px;
+}
+.search-name{font-size:16px;line-height:22px;font-weight:700;text-transform:capitalize}
+.search-sub{margin-top:2px;font-size:12px;line-height:17px;color:var(--md-sys-color-on-surface-variant)}
+.search-occ{
+  display:flex;align-items:center;gap:10px;width:100%;
+  border:0;border-bottom:1px solid var(--md-sys-color-outline-variant);
+  background:transparent;color:var(--md-sys-color-on-surface);
+  padding:10px 0;font:inherit;text-align:left;cursor:pointer;
+}
+.search-occ:last-child{border-bottom:0}
+.search-occ:active{opacity:.65}
+.search-occ>svg{width:18px;height:18px;flex:0 0 18px;fill:currentColor;opacity:.55}
+.search-occ-date{flex:0 0 auto;font-size:13px;line-height:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.search-occ-main{flex:1;min-width:0}
+.search-occ-title{font-size:13px;line-height:18px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-occ-meta{font-size:11px;line-height:15px;color:var(--md-sys-color-on-surface-variant)}
+.search-occ-near{color:var(--md-sys-color-primary)}
+.search-empty{padding:22px 8px;text-align:center;font-size:14px;line-height:20px;color:var(--md-sys-color-on-surface-variant)}
 .section-label{
   margin:18px 4px 8px;
   font-size:12px;line-height:16px;font-weight:600;
@@ -310,6 +357,49 @@ button.day-title:active,button.day-title.is-pressed{
 .day-title svg{width:18px;height:18px;flex:0 0 18px;fill:currentColor;color:var(--md-sys-color-primary)}
 .day-title.static{cursor:default;padding:0 4px}
 
+/* Недельный обзор: 7 столбцов-дней и строки-пары */
+.week-host{display:none}
+.day-page.week-mode .hero-host,
+.day-page.week-mode .list-host{display:none}
+.day-page.week-mode .week-host{display:block}
+.week-wrap{margin-top:12px}
+.week-grid{display:grid;grid-template-columns:26px repeat(7,minmax(0,1fr));gap:3px}
+.week-dayhead{
+  border:0;background:transparent;color:var(--md-sys-color-on-surface-variant);
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  padding:4px 0 6px;border-radius:12px;font:inherit;cursor:pointer;
+  transition:background-color .15s var(--effects),border-radius .24s var(--spring),transform .24s var(--spring);
+}
+.week-dayhead .week-wd{font-size:11px;line-height:14px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+.week-dayhead .week-dd{font-size:11px;line-height:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.week-dayhead.today{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
+.week-dayhead.is-pressed{transform:scale(.94);border-radius:16px;background:var(--md-sys-color-surface-container-highest)}
+.week-pair{
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;line-height:14px;font-weight:700;
+  color:var(--md-sys-color-on-surface-variant);height:44px;
+}
+.week-cell{
+  border:0;background:var(--md-sys-color-surface-container);
+  color:var(--md-sys-color-on-surface);
+  border-radius:10px;min-height:44px;padding:4px 3px;
+  display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:2px;
+  font:inherit;text-align:center;overflow:hidden;cursor:pointer;
+  transition:background-color .15s var(--effects),border-radius .24s var(--spring),transform .24s var(--spring);
+}
+.week-cell.today{background:var(--md-sys-color-surface-container-high);box-shadow:inset 0 0 0 1px rgba(var(--md-accent-rgb),.35)}
+.week-cell.empty{background:var(--md-sys-color-surface-container-low)}
+.week-cell.cancelled{opacity:.55}
+.week-cell.changed{box-shadow:inset 0 0 0 1px rgba(232,196,138,.42)}
+.week-cell.is-pressed{transform:scale(.95);border-radius:16px;background:var(--md-sys-color-surface-container-highest)}
+.week-subj{
+  font-size:10px;line-height:12px;font-weight:600;overflow:hidden;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;
+}
+.week-subj.off{text-decoration:line-through;color:var(--md-sys-color-on-surface-variant)}
+.week-more{font-size:9px;line-height:11px;color:var(--md-sys-color-on-surface-variant)}
+.week-hint{margin:12px 4px 0;font-size:12px;line-height:17px;color:var(--md-sys-color-on-surface-variant)}
+
 /* Grouped containers */
 .group{display:flex;flex-direction:column;gap:3px;margin-top:10px}
 .lesson-card{
@@ -449,6 +539,32 @@ button.day-title:active,button.day-title.is-pressed{
 .list-row.hw-done .list-meta{opacity:.5}
 .hw-link.done{opacity:.5;text-decoration:line-through}
 .hw-hint{margin:10px 4px 0;font-size:12px;line-height:17px;color:var(--md-sys-color-on-surface-variant)}
+.hw-due{
+  display:inline-flex;align-items:center;gap:5px;margin-top:6px;
+  border:0;border-radius:999px;padding:4px 11px;
+  background:var(--md-sys-color-secondary-container);
+  color:var(--md-sys-color-on-secondary-container);
+  font:inherit;font-size:12px;line-height:17px;font-weight:600;
+  cursor:pointer;transition:transform .24s var(--spring),opacity .15s var(--effects);
+}
+.hw-due:active{transform:scale(.95);opacity:.8}
+.hw-due.alarm{background:rgba(232,196,138,.16);color:var(--md-sys-color-warning)}
+.hw-due.muted{background:var(--md-sys-color-surface-container-highest);color:var(--md-sys-color-on-surface-variant)}
+.hw-text{
+  margin-top:5px;font-size:13px;line-height:18px;color:var(--md-sys-color-on-surface-variant);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.hw-sort{display:flex;gap:6px;margin-top:14px}
+.hw-sort-btn{
+  flex:1 1 0;min-width:0;border:0;border-radius:999px;padding:8px 6px;
+  background:var(--md-sys-color-surface-container-high);
+  color:var(--md-sys-color-on-surface-variant);
+  font:inherit;font-size:12px;line-height:17px;font-weight:600;
+  white-space:nowrap;cursor:pointer;overflow:hidden;text-overflow:ellipsis;
+  transition:background-color .15s var(--effects),color .15s var(--effects),transform .24s var(--spring);
+}
+.hw-sort-btn.on{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
+.hw-sort-btn:active{transform:scale(.96)}
 
 /* Generic list items */
 .list-card{
@@ -862,6 +978,17 @@ button.day-title:active,button.day-title.is-pressed{
   border-radius:18px;
   opacity:.94;
 }
+.btn-tonal{
+  width:100%;min-height:48px;margin-top:20px;
+  border:0;border-radius:999px;
+  background:var(--md-sys-color-surface-container-highest);
+  color:var(--md-sys-color-on-surface);
+  font:inherit;font-size:14px;line-height:20px;font-weight:700;
+  cursor:pointer;transition:transform .26s var(--spring),border-radius .26s var(--spring),opacity .18s var(--effects);
+}
+.btn-tonal:active,.btn-tonal.is-pressed{transform:scale(1.015,.97);border-radius:18px;opacity:.94}
+.sheet-actions{display:flex;gap:8px;margin-top:14px}
+.sheet-actions>.btn-filled,.sheet-actions>.btn-tonal{margin-top:0}
 .notice{
   margin:0 0 12px;padding:12px 15px;
   border-radius:16px;
@@ -1584,6 +1711,9 @@ nav#nav{
   transition:width .55s cubic-bezier(.22,1,.36,1),background .4s var(--effects);
 }
 .calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.calc-weights{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.calc-weight-label{font-size:13px;color:var(--md-sys-color-on-surface-variant);font-weight:600}
+.calc-weight-btns{display:flex;gap:8px;flex-wrap:wrap}
 .calc-key{
   border:0;border-radius:24px;aspect-ratio:1/1.05;
   font:inherit;font-size:34px;font-weight:800;cursor:pointer;
@@ -1657,6 +1787,10 @@ nav#nav{
 'use strict';
 
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+/* Версия веб-части. APK обновляется по воздуху: сервер отдаёт новый index.html,
+   приложение подменяет им старый — см. checkUpdate() и «Ещё → О приложении». */
+const APP_VERSION='1.1.0';
+const UPDATE_KEY='upd:info';
 const APP_KEY='d0B8yhcZvIZxGlYt';
 const USER_SG_KEY='user_subgroup';
 const DEFAULT_ACCENT='#7CE8E1';
@@ -1673,7 +1807,7 @@ const ACCENT_PRESETS=[
   {hex:'#E6D97A',name:'Лимонный'}
 ];
 const S={
-  tab:'day',off:0,
+  tab:'day',off:0,week:0,view:'day',
   sg:(function(){const v=ls(USER_SG_KEY);return v==='1'?'1':v==='2'?'2':'0'})(),
   srv:ls('srv')||DEFAULT_SERVER,
   key:APP_KEY,stale:false,offline:false
@@ -2457,6 +2591,178 @@ function sheetBlock(icon,title,sub){
   b.append(ic,main);
   return b;
 }
+/* ─── Поиск по расписанию ─────────────────────────────────────────── */
+function searchOffOf(occ){
+  if(typeof occ.off==='number')return occ.off;
+  if(!occ.iso)return 0;
+  const now=new Date();now.setHours(12,0,0,0);
+  const d=new Date(occ.iso+'T12:00:00');
+  return Math.round((d-now)/864e5);
+}
+function openSearchOccurrence(occ){
+  if(!occ)return;
+  jumpToDay(searchOffOf(occ));
+  const l={
+    pair:occ.pair,subject:occ.subject||'',teacher:occ.teacher||'',room:occ.room||'',
+    time:occ.time||'',cancelled:false,changed:false,orig:null,
+    sg:(function(){const mm=String(occ.subject||'').match(/([12])\s*п\/г/);return mm?mm[1]:'all'})()
+  };
+  setTimeout(()=>openLessonSheet(l,null),120);
+}
+/* Офлайн-фолбэк: ищем по meta.subjects и дням из снимка. */
+function localSearch(q){
+  const n=normSubjectName(q);
+  if(!n)return {results:[]};
+  const subs=(CACHE.meta&&CACHE.meta.subjects)||[];
+  const found=[];
+  subs.forEach(s=>{
+    const ns=normSubjectName(s.short)||normSubjectName(s.name);
+    if(!ns)return;
+    let score=0;
+    if(ns===n)score=100;
+    else if(ns.indexOf(n)===0)score=70;
+    else if(ns.indexOf(n)>=0||n.indexOf(ns)>=0)score=40;
+    if(score)found.push({score:score,name:s.name,short:subjBase(s.short||s.name)||s.name,key:s.key,next:[]});
+  });
+  found.sort((a,b)=>b.score-a.score||a.short.length-b.short.length);
+  const result=found.slice(0,6);
+  const sn=snapLoad(),sg=String(S.sg);
+  if(sn&&sn.days&&result.length){
+    const todayK=dateKey(0);
+    Object.keys(sn.days).filter(k=>k.endsWith('|'+sg)&&k.slice(0,10)>=todayK).sort().forEach(k=>{
+      const day=sn.days[k];
+      (day.lessons||[]).forEach(l=>{
+        if(l.cancelled)return;
+        const ls=normSubjectName(subjBase(l.subject));
+        result.forEach(r=>{
+          if(r.next.length>=3)return;
+          const rs=normSubjectName(r.short);
+          if(rs&&ls&&(ls===rs||ls.indexOf(rs)===0))
+            r.next.push({date:day.date,off:day.off,weekday:day.weekday,pair:l.pair,
+              time:l.time||'',room:l.room||'',teacher:l.teacher||'',subject:displaySubject(l),
+              today:(k.slice(0,10)===dateKey(0)),tomorrow:(k.slice(0,10)===dateKey(1))});
+        });
+      });
+    });
+  }
+  return {results:result,local:true};
+}
+function renderSearchResults(host,sugHost,q,data,onPick,onClose){
+  host.replaceChildren();
+  sugHost.replaceChildren();
+  const results=(data&&(data.results||data.matches))||[];
+  if(!q){
+    host.append(el('div','search-empty','Начни вводить название предмета — покажу, когда он будет в следующий раз.'));
+    return;
+  }
+  if(!results.length){
+    host.append(el('div','search-empty','Ничего не нашлось по запросу «'+q+'»'));
+    return;
+  }
+  results.forEach((r,i)=>{
+    const chip=el('button','search-chip'+(i===0?' on':''),r.short||r.name);
+    chip.type='button';
+    chip.onclick=()=>onPick(r.short||r.name);
+    sugHost.append(chip);
+  });
+  results.forEach(r=>{
+    const card=el('div','search-card');
+    card.append(el('div','search-name',r.name||r.short));
+    if(!r.next||!r.next.length){
+      card.append(el('div','search-sub','В ближайшие два месяца пар нет'));
+    }else{
+      card.append(el('div','search-sub',r.next.length>1?'Ближайшие пары':'Ближайшая пара'));
+      r.next.forEach(occ=>{
+        const b=el('button','search-occ');
+        b.type='button';
+        const wd=SHORT_WD[occ.weekday]||occ.weekday||'';
+        const near=occ.today?'сегодня':occ.tomorrow?'завтра':wd;
+        b.append(el('div','search-occ-date'+(occ.today||occ.tomorrow?' search-occ-near':''),occ.date||''));
+        const main=el('div','search-occ-main');
+        main.append(el('div','search-occ-title',near+' · '+occ.pair+' пара'+(occ.time?' · '+occ.time:'')));
+        const meta=[occ.subject||'',occ.room?'каб. '+occ.room:'',occ.teacher||''].filter(Boolean).join(' · ');
+        if(meta)main.append(el('div','search-occ-meta',meta));
+        b.append(main,svgIcon('forward'));
+        b.onclick=()=>{
+          if(onClose)onClose();
+          setTimeout(()=>openSearchOccurrence(occ),230);
+        };
+        card.append(b);
+      });
+    }
+    host.append(card);
+  });
+  if(data&&data.local)host.append(el('div','search-sub','Показаны данные из офлайн-кеша.'));
+}
+function openSearch(){
+  if(document.querySelector('.sheet-scrim'))return;
+  const scrim=el('div','sheet-scrim');
+  const sheet=el('div','sheet');
+  sheet.setAttribute('role','dialog');
+  sheet.setAttribute('aria-modal','true');
+  sheet.append(el('div','sheet-handle'));
+  const head=el('div','sheet-head');
+  const hm=el('div','sheet-head-main');
+  hm.append(el('div','sheet-eyebrow','Расписание'),el('h2','sheet-title','Поиск предмета'));
+  const closeBtn=el('button','sheet-close');
+  closeBtn.type='button';
+  closeBtn.setAttribute('aria-label','Закрыть');
+  closeBtn.append(svgIcon('close'));
+  head.append(hm,closeBtn);
+  const field=el('div','search-field');
+  const input=el('input','search-input');
+  input.type='search';
+  input.placeholder='Например: математика';
+  input.autocomplete='off';
+  input.setAttribute('aria-label','Название предмета');
+  field.append(input);
+  const sug=el('div','search-sug');
+  const res=el('div','search-res');
+  sheet.append(head,field,sug,res);
+  scrim.append(sheet);
+  document.body.append(scrim);
+  const v=document.getElementById('v');
+  if(v)v.style.overflow='hidden';
+  let closed=false,seq=0,timer=0;
+  const close=()=>{
+    if(closed)return;
+    closed=true;
+    clearTimeout(timer);
+    document.removeEventListener('keydown',onKey);
+    scrim.classList.add('closing');
+    sheet.classList.add('closing');
+    setTimeout(()=>{scrim.remove();if(v)v.style.overflow=''},210);
+  };
+  const onKey=e=>{if(e.key==='Escape')close()};
+  document.addEventListener('keydown',onKey);
+  closeBtn.onclick=close;
+  scrim.addEventListener('click',e=>{if(e.target===scrim)close()});
+  const show=data=>renderSearchResults(res,sug,String(input.value||'').trim(),data,v=>{
+    input.value=v;
+    input.dispatchEvent(new Event('input'));
+  },close);
+  const run=async()=>{
+    const q=String(input.value||'').trim();
+    const my=++seq;
+    if(q.length<2){renderSearchResults(res,sug,q,{results:[]});return}
+    try{
+      const d=await api('/search',{q:q,sg:S.sg});
+      if(my===seq&&!closed)show(d);
+    }catch(e){
+      if(my===seq&&!closed)show(localSearch(q));
+    }
+  };
+  input.addEventListener('input',()=>{
+    clearTimeout(timer);
+    timer=setTimeout(run,220);
+  });
+  input.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){e.preventDefault();clearTimeout(timer);run()}
+  });
+  renderSearchResults(res,sug,'',{results:[]});
+  setTimeout(()=>{try{input.focus()}catch(e){}},240);
+}
+
 function openLessonSheet(l,dy){
   if(!l||document.querySelector('.sheet-scrim'))return;
   const metaSub=metaSubjectForLesson(l);
@@ -3129,18 +3435,24 @@ function ovrSame(a,b){
   ].join('~')).join('|');
   return f(a)===f(b);
 }
+function applyOvrDay(d,sg){
+  const o=ovrLoad();
+  const k=dkey(d.date),e=o[k];
+  if(!e)return d;
+  if(ovrSame(d.lessons,e.lessons)){delete o[k];ovrStore(o);return d}
+  sg=Number(sg)||0;
+  const lessons=e.lessons
+    .filter(l=>sg===0||l.sg==='all'||String(l.sg)===String(sg))
+    .map(l=>Object.assign({},l));
+  return Object.assign({},d,{lessons});
+}
 function applyOvr(path,p,d){
   if(!d||typeof d!=='object')return d;
   const o=ovrLoad();
-  if(path==='/day'){
-    const k=dkey(d.date),e=o[k];
-    if(!e)return d;
-    if(ovrSame(d.lessons,e.lessons)){delete o[k];ovrStore(o);return d}
+  if(path==='/day')return applyOvrDay(d,Number(p&&p.sg)||0);
+  if(path==='/week'){
     const sg=Number(p&&p.sg)||0;
-    const lessons=e.lessons
-      .filter(l=>sg===0||l.sg==='all'||String(l.sg)===String(sg))
-      .map(l=>Object.assign({},l));
-    return Object.assign({},d,{lessons});
+    return Object.assign({},d,{days:(d.days||[]).map(day=>applyOvrDay(day,sg))});
   }
   if(path==='/next'&&d.pair){
     const dt=new Date();
@@ -3302,17 +3614,106 @@ const http=u=>new Promise((ok,no)=>{
   cbs[id]=o=>o.c===200?ok(JSON.parse(o.b)):no(new Error(String(o.c)));
   Android.get(id,u);
 });
+/* как http(), но возвращает сырой текст — нужно для скачивания самого приложения */
+const httpText=u=>new Promise((ok,no)=>{
+  if(!window.Android){
+    fetch(u,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject(new Error(String(r.status)))).then(ok,no);
+    return;
+  }
+  const id=++rid;
+  cbs[id]=o=>o.c===200?ok(o.b):no(new Error(String(o.c)));
+  Android.get(id,u);
+});
+
+/* ─── Обновления по воздуху ────────────────────────────────────────────
+   APK остаётся тем же: приложение сверяет версию с сервером (/appver),
+   при новой версии скачивает /app (index.html) и просит Android-мост
+   сохранить его. При следующем запуске загружается уже новый файл,
+   а если он битый — остаётся встроенная копия из APK. */
+function verParts(v){return String(v||'0').split(/[^\d]+/).filter(Boolean).map(Number)}
+function cmpVer(a,b){
+  const x=verParts(a),y=verParts(b),n=Math.max(x.length,y.length);
+  for(let i=0;i<n;i++){
+    const d=(x[i]||0)-(y[i]||0);
+    if(d)return d>0?1:-1;
+  }
+  return 0;
+}
+function updInfo(){
+  try{return JSON.parse(ls(UPDATE_KEY)||'null')||null}catch(e){return null}
+}
+function updStore(o){try{ls(UPDATE_KEY,JSON.stringify(o))}catch(e){}}
+function canInstallUpdate(){return !!(window.Android&&typeof Android.installUpdate==='function')}
+let UPD_CHECKING=false;
+async function checkUpdate(manual){
+  if(UPD_CHECKING||!S.key)return null;
+  UPD_CHECKING=true;
+  const base=S.srv.replace(/\/$/,'');
+  const qs=new URLSearchParams({key:S.key,t:String(Date.now())});
+  try{
+    const info=JSON.parse(await httpText(base+'/appver?'+qs));
+    const remote=String((info&&info.version)||'0');
+    const prev=updInfo();
+    const st={version:remote,ts:Date.now(),state:'ok'};
+    if(cmpVer(remote,APP_VERSION)<=0){
+      updStore(st);
+      if(manual)showSnackbar('У тебя последняя версия '+APP_VERSION);
+      return st;
+    }
+    /* уже скачано на прошлой проверке — второй раз не тянем */
+    if(prev&&prev.state==='ready'&&cmpVer(prev.version,remote)===0){
+      if(manual)showSnackbar('Обновление '+remote+' уже скачано · применится при следующем запуске');
+      return prev;
+    }
+    if(!canInstallUpdate()){
+      st.state='browser';
+      updStore(st);
+      if(manual)showSnackbar('Новая версия '+remote+' есть на сервере');
+      return st;
+    }
+    const html=await httpText(base+'/app?'+qs);
+    const valid=html&&html.length>20000&&html.indexOf('</html>')>=0&&html.indexOf("APP_VERSION")>=0;
+    if(!valid)throw new Error('bad html');
+    let res='error';
+    try{res=String(Android.installUpdate(html,remote))}catch(e){}
+    st.state=res==='ok'?'ready':'error';
+    st.ts=Date.now();
+    updStore(st);
+    if(manual){
+      showSnackbar(res==='ok'
+        ?'Обновление '+remote+' загружено · применится при следующем запуске'
+        :'Не удалось сохранить обновление');
+    }
+    return st;
+  }catch(e){
+    if(manual)showSnackbar('Не удалось проверить обновления');
+    return null;
+  }finally{
+    UPD_CHECKING=false;
+  }
+}
 
 /* ─── Офлайн-снимок ─────────────────────────────────────────────────────
-   При каждом заходе с интернетом качаем meta + расписание на SNAP_DAYS дней
-   (сегодня и два дня вперёд) для всех подгрупп. Если всё скачалось — старый
-   снимок и старый кеш удаляются и заменяются новым. Без интернета берём из него. */
-const SNAP_KEY='snap:v2';
-const SNAP_DAYS=3;
+   При каждом заходе с интернетом качаем meta + три недели (прошлую, текущую
+   и следующую) для всех подгрупп. Этого хватает и на недельный обзор, и на
+   листание дней без сети. Если всё скачалось — старый снимок заменяется
+   целиком. Без интернета берём данные из него. */
+const SNAP_KEY='snap:v3';
+const SNAP_WEEKS=[-1,0,1];
 const SNAP_MIN_GAP=30*60*1000;
+function dateKeyOf(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
 function dateKey(off){
   const d=new Date();d.setDate(d.getDate()+(Number(off)||0));
-  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  return dateKeyOf(d);
+}
+/* Ключ недели — её понедельник: не «плывёт» при смене суток/недели. */
+function weekKey(off){
+  const d=new Date();
+  d.setHours(12,0,0,0);
+  d.setDate(d.getDate()-((d.getDay()+6)%7)+(Number(off)||0)*7);
+  return dateKeyOf(d);
 }
 function snapLoad(){
   try{
@@ -3323,8 +3724,10 @@ function snapLoad(){
 function snapGet(path,p){
   const sn=snapLoad();
   if(!sn||sn.srv!==S.srv)return null;
+  const sg=String((p&&p.sg)||0);
   if(path==='/meta')return sn.meta||null;
-  if(path==='/day')return sn.days&&sn.days[dateKey(p&&p.off)+'|'+String((p&&p.sg)||0)]||null;
+  if(path==='/day')return sn.days&&sn.days[dateKey(p&&p.off)+'|'+sg]||null;
+  if(path==='/week')return sn.weeks&&sn.weeks[weekKey(p&&p.off)+'|'+sg]||null;
   return null;
 }
 function purgeLegacyCache(){
@@ -3334,6 +3737,8 @@ function purgeLegacyCache(){
       const k=localStorage.key(i);
       if(k&&k.indexOf('c:/')===0)doomed.push(k);
     }
+    /* старый снимок на 3 дня больше не нужен */
+    localStorage.removeItem('snap:v2');
     doomed.forEach(k=>localStorage.removeItem(k));
   }catch(e){}
 }
@@ -3361,26 +3766,37 @@ function setOffline(v){
   paintOffbar();
 }
 let SYNCING=false;
+/* День из ответа /week → такой же объект, как у /day (для офлайн-фолбэка). */
+function dayFromWeek(day){
+  return {
+    date:day.date,weekday:day.weekday,week:day.week,off:day.off,
+    sg:day.sg||0,lessons:day.lessons||[]
+  };
+}
 async function syncSnapshot(force){
   if(SYNCING||!S.key)return false;
   const cur=snapLoad();
-  if(!force&&cur&&cur.srv===S.srv&&Date.now()-cur.ts<SNAP_MIN_GAP&&cur.days&&cur.days[dateKey(SNAP_DAYS-1)+'|0'])return false;
+  if(!force&&cur&&cur.srv===S.srv&&Date.now()-cur.ts<SNAP_MIN_GAP&&cur.weeks&&cur.weeks[weekKey(0)+'|0'])return false;
   SYNCING=true;
   try{
     const base=S.srv.replace(/\/$/,'');
     const q=(path,p)=>base+path+'?'+new URLSearchParams(Object.assign({key:S.key},p));
     const meta=await http(q('/meta',{}));
-    const days={};
+    const weeks={},days={};
     const jobs=[];
-    for(let off=0;off<SNAP_DAYS;off++){
+    SNAP_WEEKS.forEach(off=>{
       ['0','1','2'].forEach(sg=>{
-        const k=dateKey(off)+'|'+sg;
-        jobs.push(http(q('/day',{off,sg})).then(d=>{days[k]=d}));
+        jobs.push(http(q('/week',{off,sg})).then(w=>{
+          weeks[weekKey(off)+'|'+sg]=w;
+          (w.days||[]).forEach(day=>{
+            if(typeof day.off==='number')days[dateKey(day.off)+'|'+sg]=dayFromWeek(day);
+          });
+        }));
       });
-    }
+    });
     await Promise.all(jobs);
     /* всё скачалось → заменяем старый снимок целиком и чистим старый кеш */
-    localStorage.setItem(SNAP_KEY,JSON.stringify({ts:Date.now(),srv:S.srv,meta,days}));
+    localStorage.setItem(SNAP_KEY,JSON.stringify({ts:Date.now(),srv:S.srv,meta,weeks,days}));
     purgeLegacyCache();
     hwPrune(meta&&meta.hw);
     setOffline(false);
@@ -3483,6 +3899,8 @@ function svgIcon(name,filled){
     html='<path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.24-.27-.39-.62-.39-1.01 0-.83.67-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8Zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/>';
   }else if(name==='close'){
     html='<path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3 1.4 1.4Z"/>';
+  }else if(name==='search'){
+    html='<path d="M10.5 3a7.5 7.5 0 1 0 4.55 13.46l4.24 4.25 1.42-1.42-4.25-4.24A7.5 7.5 0 0 0 10.5 3Zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Z"/>';
   }else if(name==='refresh'){
     html='<path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.93 9h-2.02A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35Z"/>';
   }else if(name==='lock'){
@@ -3553,7 +3971,7 @@ document.addEventListener('pointerdown',ev=>{
 },{passive:true});
 
 /* ─── Spring press controller (M3 Expressive) ───────────────────────── */
-const PRESS_SELECTOR='.seg-btn,.icon-btn,.link-chip,.btn-filled,.text-btn,.day-title,.hw-link,.onboard-card,.swatch,.sg-option,.color-reset,.media-card,.admin-chip,.admin-btn,.admin-add,.admin-save,.admin-icon-btn,.pwd-btn,.sheet-close,.lb-close';
+const PRESS_SELECTOR='.seg-btn,.icon-btn,.link-chip,.btn-filled,.btn-tonal,.text-btn,.day-title,.hw-link,.onboard-card,.swatch,.sg-option,.color-reset,.media-card,.admin-chip,.admin-btn,.admin-add,.admin-save,.admin-icon-btn,.pwd-btn,.sheet-close,.lb-close,.week-cell,.week-dayhead';
 const PRESS_MIN=140;
 let pressEl=null,pressAt=0,pressToken=0;
 
@@ -4027,14 +4445,15 @@ function getHeroInfo(meta,dy,nx,off){
 }
 
 /* ─── Data layer: in-memory cache + stale-while-revalidate ──────────── */
-const CACHE={meta:null,next:{},day:{}};
+const CACHE={meta:null,next:{},day:{},week:{}};
 const BUSY={};
 const OPEN_SUBJECTS=new Set();
 
 function sig(v){try{return JSON.stringify(v)}catch(e){return null}}
 function getDay(off,sg){return CACHE.day[sg+'|'+off]||null}
+function getWeek(off,sg){return CACHE.week[sg+'|'+off]||null}
 function getNext(sg){return CACHE.next[sg]||null}
-function clearCache(){CACHE.meta=null;CACHE.next={};CACHE.day={}}
+function clearCache(){CACHE.meta=null;CACHE.next={};CACHE.day={};CACHE.week={}}
 
 function req(key,path,p,store){
   if(BUSY[key])return BUSY[key];
@@ -4048,6 +4467,9 @@ function req(key,path,p,store){
 function fetchMeta(){return req('meta','/meta',{},d=>{CACHE.meta=d;if(!S.offline)hwPrune(d&&d.hw)})}
 function fetchDay(off,sg){
   return req('day:'+sg+'|'+off,'/day',{off:off,sg:sg},d=>{CACHE.day[sg+'|'+off]=d});
+}
+function fetchWeek(off,sg){
+  return req('week:'+sg+'|'+off,'/week',{off:off,sg:sg},d=>{CACHE.week[sg+'|'+off]=d});
 }
 function fetchNext(sg){
   return req('next:'+sg,'/next',{sg:sg},d=>{CACHE.next[sg]=d});
@@ -4215,6 +4637,8 @@ function buildLessonList(dy,info){
 /* ─── ДЗ: отметки «сделано» хранятся только на устройстве ───────────────
    Когда в боте ДЗ удаляют, оно пропадает из meta.hw — и отметка стирается. */
 const HW_DONE_KEY='hw:done';
+const HW_DUE_KEY='hw:due';
+const HW_SORT_KEY='hw:sort';
 function hwKey(h){
   if(!h)return '';
   return /^https?:\/\//.test(h.link||'')?String(h.link)+'|'+(h.time||''):String(h.name||'')+'|'+(h.time||'');
@@ -4232,10 +4656,119 @@ function hwToggle(h){
 }
 function hwPrune(list){
   if(!Array.isArray(list))return;
-  const o=hwDoneLoad(),alive=new Set(list.map(hwKey));
+  const alive=new Set(list.map(hwKey));
+  const o=hwDoneLoad();
   let ch=false;
   Object.keys(o).forEach(k=>{if(!alive.has(k)){delete o[k];ch=true}});
   if(ch)try{localStorage.setItem(HW_DONE_KEY,JSON.stringify(o))}catch(e){}
+  const d=hwDueLoad();
+  let dc=false;
+  Object.keys(d).forEach(k=>{if(!alive.has(k)){delete d[k];dc=true}});
+  if(dc)try{localStorage.setItem(HW_DUE_KEY,JSON.stringify(d))}catch(e){}
+}
+/* Срок сдачи: свой (локальный) важнее распознанного ботом. */
+function hwDueLoad(){
+  try{const o=JSON.parse(localStorage.getItem(HW_DUE_KEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}
+}
+function hwDueStore(o){try{localStorage.setItem(HW_DUE_KEY,JSON.stringify(o))}catch(e){}}
+function hwDueOf(h){
+  const o=hwDueLoad(),k=hwKey(h);
+  return (k&&o[k])||(h&&h.due)||'';
+}
+function hwDueSet(h,iso){
+  const k=hwKey(h);
+  if(!k)return;
+  const o=hwDueLoad();
+  if(iso)o[k]=iso;else delete o[k];
+  hwDueStore(o);
+}
+function hwSortMode(){
+  const v=ls(HW_SORT_KEY);
+  return v==='added'||v==='done'?v:'due';
+}
+function hwAddedTs(h){return Number(h&&h.addedTs)||0}
+function hwDoneTs(h){const o=hwDoneLoad();return Number(o[hwKey(h)])||0}
+function hwDueDay(h){
+  const iso=hwDueOf(h);
+  if(!iso)return Infinity;
+  const d=new Date(iso+'T12:00:00');
+  return isNaN(d.getTime())?Infinity:d.getTime();
+}
+function hwDateLabel(iso){
+  if(!iso)return '';
+  const d=new Date(iso+'T12:00:00');
+  if(isNaN(d.getTime()))return '';
+  const now=new Date();now.setHours(12,0,0,0);
+  const diff=Math.round((d-now)/864e5);
+  if(diff===0)return 'сегодня';
+  if(diff===1)return 'завтра';
+  if(diff===-1)return 'вчера';
+  const dd=String(d.getDate()).padStart(2,'0'),mm=String(d.getMonth()+1).padStart(2,'0');
+  return dd+'.'+mm+(d.getFullYear()!==now.getFullYear()?'.'+String(d.getFullYear()).slice(2):'');
+}
+function hwDateInputValue(iso){
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso||'')?iso:'';
+}
+function openHwDueSheet(h,after){
+  if(document.querySelector('.sheet-scrim'))return;
+  const iso=hwDueOf(h);
+  const scrim=el('div','sheet-scrim');
+  const sheet=el('div','sheet');
+  sheet.setAttribute('role','dialog');
+  sheet.setAttribute('aria-modal','true');
+  sheet.append(el('div','sheet-handle'));
+  const head=el('div','sheet-head');
+  const hm=el('div','sheet-head-main');
+  hm.append(el('div','sheet-eyebrow','Домашка'),el('h2','sheet-title',h.name||'Срок сдачи'));
+  if(h.next)hm.append(el('div','sheet-sub','Следующая пара: '+hwDateLabel(h.next)));
+  const closeBtn=el('button','sheet-close');
+  closeBtn.type='button';closeBtn.setAttribute('aria-label','Закрыть');
+  closeBtn.append(svgIcon('close'));
+  head.append(hm,closeBtn);
+  sheet.append(head);
+  const sec=el('div','sheet-section');
+  sec.append(el('div','sheet-label','К какому числу сдать'));
+  const inp=document.createElement('input');
+  inp.type='date';
+  inp.className='search-input';
+  inp.style.marginTop='8px';
+  inp.value=hwDateInputValue(iso);
+  sec.append(inp);
+  const btns=el('div','sheet-actions');
+  const save=el('button','btn-filled ripple','Сохранить');
+  save.type='button';
+  const reset=el('button','btn-tonal ripple','Без срока');
+  reset.type='button';
+  save.onclick=()=>{
+    if(inp.value)hwDueSet(h,inp.value);
+    close();
+    if(after)after();
+  };
+  reset.onclick=()=>{
+    hwDueSet(h,'');
+    close();
+    if(after)after();
+  };
+  btns.append(save,reset);
+  sec.append(btns);
+  sheet.append(sec);
+  scrim.append(sheet);
+  document.body.append(scrim);
+  const v=document.getElementById('v');
+  if(v)v.style.overflow='hidden';
+  let closed=false;
+  const close=()=>{
+    if(closed)return;
+    closed=true;
+    document.removeEventListener('keydown',onKey);
+    scrim.classList.add('closing');
+    sheet.classList.add('closing');
+    setTimeout(()=>{scrim.remove();if(v)v.style.overflow=''},210);
+  };
+  const onKey=e=>{if(e.key==='Escape')close()};
+  document.addEventListener('keydown',onKey);
+  closeBtn.onclick=close;
+  scrim.addEventListener('click',e=>{if(e.target===scrim)close()});
 }
 
 function vHw(m){
@@ -4249,11 +4782,35 @@ function vHw(m){
     w.append(el('div','empty-card','Пока ничего не добавлено'));
     return w;
   }
+  const mode=hwSortMode();
+  const sortRow=el('div','hw-sort');
+  [['due','По сроку'],['added','По добавлению'],['done','По сдаче']].forEach(([v,t])=>{
+    const b=el('button','hw-sort-btn'+(mode===v?' on':''),t);
+    b.type='button';
+    b.setAttribute('aria-pressed',mode===v?'true':'false');
+    b.onclick=()=>{
+      ls(HW_SORT_KEY,v);
+      swapPage(vHw(m),null,true);
+    };
+    sortRow.append(b);
+  });
+  w.append(sortRow);
+
   const card=el('div','list-card');
   const doneMap=hwDoneLoad();
-  /* невыполненное сверху, выполненное внизу; порядок внутри групп сохраняется */
-  const sorted=items.map((h,i)=>({h,i,d:!!doneMap[hwKey(h)]}))
-    .sort((a,b)=>(a.d-b.d)||(a.i-b.i));
+  const sorted=items.map((h,i)=>({h,i,d:!!doneMap[hwKey(h)]}));
+  if(mode==='added'){
+    /* новые сверху */
+    sorted.sort((a,b)=>(hwAddedTs(b.h)-hwAddedTs(a.h))||(a.i-b.i));
+  }else if(mode==='done'){
+    /* сданные сверху, позже сданные — раньше */
+    sorted.sort((a,b)=>(b.d-a.d)||(hwDoneTs(b.h)-hwDoneTs(a.h))
+      ||(hwAddedTs(b.h)-hwAddedTs(a.h))||(a.i-b.i));
+  }else{
+    /* невыполненные сверху; ближайший срок — первый */
+    sorted.sort((a,b)=>(a.d-b.d)||(hwDueDay(a.h)-hwDueDay(b.h))
+      ||(hwAddedTs(b.h)-hwAddedTs(a.h))||(a.i-b.i));
+  }
   sorted.forEach(({h,d})=>{
     const row=el('div','list-row'+(d?' hw-done':''));
     const chk=el('button','hw-check'+(d?' on':''));
@@ -4267,7 +4824,29 @@ function vHw(m){
     };
     const left=el('div');
     left.style.flex='1';
-    left.append(el('div','list-title hw-name',h.name),el('div','list-meta',h.time||''));
+    left.style.minWidth='0';
+    left.append(el('div','list-title hw-name',h.name||'Предмет'));
+    if(h.time)left.append(el('div','list-meta','Добавлено '+h.time));
+    if(h.text)left.append(el('div','hw-text',h.text));
+    const dueIso=hwDueOf(h),nextIso=h.next||'';
+    let label,dueCls;
+    if(dueIso&&nextIso&&dueIso===nextIso){
+      label='к след. паре · '+hwDateLabel(dueIso);dueCls='';
+    }else if(dueIso){
+      label='сдать '+hwDateLabel(dueIso);dueCls=' alarm';
+    }else if(nextIso){
+      label='к след. паре · '+hwDateLabel(nextIso);dueCls=' muted';
+    }else{
+      label='указать срок';dueCls=' muted';
+    }
+    const due=el('button','hw-due'+dueCls,label);
+    due.type='button';
+    due.setAttribute('aria-label','Срок сдачи: '+label+'. Изменить');
+    due.onclick=ev=>{
+      ev.stopPropagation();
+      openHwDueSheet(h,()=>swapPage(vHw(m),null,true));
+    };
+    left.append(due);
     row.append(chk,left);
     if(/^https?:\/\//.test(h.link)){
       const b=el('button','text-btn','Открыть');
@@ -4277,7 +4856,7 @@ function vHw(m){
     card.append(row);
   });
   w.append(card);
-  w.append(el('div','hw-hint','Отметки «сделано» хранятся только на этом устройстве и сами пропадут, когда ДЗ удалят в боте.'));
+  w.append(el('div','hw-hint','Срок сдачи можно поправить вручную — он хранится только на этом устройстве. Отметки «сделано» тоже локальные и сами пропадут, когда ДЗ удалят в боте.'));
   return w;
 }
 
@@ -4812,6 +5391,37 @@ function vMore(m,msg){
     const gallery=mediaGallery(plans);
     if(gallery)w.append(gallery);
   }
+
+  /* Версия и обновления по воздуху */
+  const appCard=el('div','settings-card');
+  appCard.append(
+    el('div','settings-title','О приложении'),
+    el('div','settings-hint','Версия веб-части: '+APP_VERSION)
+  );
+  const upd=updInfo();
+  const status=el('div','settings-hint');
+  status.style.marginTop='8px';
+  if(upd&&upd.state==='ready'){
+    status.textContent='Обновление '+upd.version+' скачано — применится при следующем запуске.';
+  }else if(upd&&cmpVer(upd.version,APP_VERSION)>0){
+    status.textContent='На сервере уже есть версия '+upd.version+'.';
+  }else if(upd){
+    status.textContent='Обновлений нет · проверено '+fmtClock(upd.ts||Date.now())+'.';
+  }else{
+    status.textContent='Новая версия скачивается сама — APK переустанавливать не нужно.';
+  }
+  const check=el('button','btn-tonal ripple','Проверить обновление');
+  check.type='button';
+  check.onclick=async()=>{
+    check.disabled=true;
+    check.textContent='Проверяем…';
+    await checkUpdate(true);
+    check.disabled=false;
+    check.textContent='Проверить обновление';
+    if(S.tab==='more')swapPage(vMore(m,null),null,true);
+  };
+  appCard.append(status,check);
+  w.append(appCard);
   return w;
 }
 
@@ -4819,7 +5429,7 @@ function vMore(m,msg){
 let DAY=null;
 
 function buildSeg(){
-  const seg=el('div','seg-group');
+  const seg=el('div','seg-group sub-seg');
   [['0','Все'],['1','1 подгруппа'],['2','2 подгруппа']].forEach(([v,t])=>{
     const b=el('button','seg-btn'+(S.sg===v?' on':''));
     b.type='button';
@@ -4847,6 +5457,26 @@ function buildDayNav(){
   return {root,center,pv,nb};
 }
 
+function buildViewSeg(){
+  const seg=el('div','seg-group view-seg');
+  [['day','День'],['week','Неделя']].forEach(([v,t])=>{
+    const b=el('button','seg-btn'+(S.view===v?' on':''),t);
+    b.type='button';
+    b.dataset.view=v;
+    b.setAttribute('aria-pressed',S.view===v?'true':'false');
+    b.onclick=()=>setView(v);
+    seg.append(b);
+  });
+  return seg;
+}
+function syncViewSeg(){
+  if(!DAY||!DAY.viewSeg)return;
+  Array.from(DAY.viewSeg.children).forEach(x=>{
+    const on=x.dataset.view===S.view;
+    x.classList.toggle('on',on);
+    x.setAttribute('aria-pressed',on?'true':'false');
+  });
+}
 function buildDayShell(){
   const page=el('div','page day-page');
   const top=el('div','topbar');
@@ -4858,16 +5488,27 @@ function buildDayShell(){
   const clockSec=el('span','live-clock-sec',':--');
   clock.append(clockMain,clockSec);
   bindDateTaps(h1);
+  const searchBtn=el('button','icon-btn search-btn');
+  searchBtn.type='button';
+  searchBtn.setAttribute('aria-label','Поиск по расписанию');
+  searchBtn.append(svgIcon('search'));
+  searchBtn.onclick=openSearch;
+  const tools=el('div','day-tools');
+  tools.append(clock,searchBtn);
   const dayTop=el('div','day-top-row');
-  dayTop.append(h1,clock);
+  dayTop.append(h1,tools);
   const sub=el('div','sub');
   add(top,dayTop,sub);
   const heroHost=el('div','hero-host');
+  const viewSeg=buildViewSeg();
   const seg=buildSeg();
   const nav=buildDayNav();
   const listHost=el('div','list-host');
-  page.append(top,heroHost,seg,nav.root,listHost);
-  return {page,h1,sub,heroHost,seg,nav,listHost,sig:'',clock:{root:clock,main:clockMain,sec:clockSec}};
+  const weekHost=el('div','week-host');
+  page.append(top,heroHost,viewSeg,seg,nav.root,listHost,weekHost);
+  page.classList.toggle('week-mode',S.view==='week');
+  return {page,h1,sub,heroHost,viewSeg,seg,nav,listHost,weekHost,
+    sig:'',wsig:'',clock:{root:clock,main:clockMain,sec:clockSec}};
 }
 
 let clockTimer=0;
@@ -4898,6 +5539,23 @@ function paintDayNavCenter(){
   if(!DAY)return;
   const c=DAY.nav.center;
   c.replaceChildren();
+  if(S.view==='week'){
+    const wk=getWeek(S.week,S.sg);
+    const label=wk&&wk.range?'Неделя '+wk.range:'Неделя';
+    if(S.week===0){
+      const s=el('span','day-title static',label);
+      s.setAttribute('aria-current','date');
+      c.append(s);
+      return;
+    }
+    const b=el('button','day-title');
+    b.type='button';
+    b.setAttribute('aria-label','Вернуться на текущую неделю');
+    b.append(svgIcon('today'),el('span',null,label));
+    b.onclick=goThisWeek;
+    c.append(b);
+    return;
+  }
   if(S.off===0){
     const s=el('span','day-title static','Сегодня');
     s.setAttribute('aria-current','date');
@@ -4914,6 +5572,16 @@ function paintDayNavCenter(){
 
 function stepDay(d){
   if(!DAY)return;
+  if(S.view==='week'){
+    const next=Math.max(-4,Math.min(4,S.week+d));
+    if(next===S.week)return;
+    S.week=next;
+    paintDayNavCenter();
+    paintDay(d,{animate:true});
+    refreshDay();
+    prefetchAround();
+    return;
+  }
   S.off+=d;
   paintDayNavCenter();
   paintDay(d,{animate:true});
@@ -4927,6 +5595,40 @@ function goToday(){
   S.off=0;
   paintDayNavCenter();
   paintDay(dir,{animate:true});
+  refreshDay();
+  prefetchAround();
+}
+
+function goThisWeek(){
+  if(!DAY||S.week===0)return;
+  const dir=S.week>0?-1:1;
+  S.week=0;
+  paintDayNavCenter();
+  paintDay(dir,{animate:true});
+  refreshDay();
+  prefetchAround();
+}
+
+function setView(v){
+  if(!DAY||S.view===v)return;
+  S.view=v;
+  syncViewSeg();
+  DAY.page.classList.toggle('week-mode',v==='week');
+  paintDayNavCenter();
+  paintDay(0,{force:true});
+  refreshDay();
+  prefetchAround();
+}
+
+function jumpToDay(off){
+  if(!DAY)return;
+  S.view='day';
+  S.off=Number(off)||0;
+  S.week=0;
+  syncViewSeg();
+  DAY.page.classList.remove('week-mode');
+  paintDayNavCenter();
+  paintDay(0,{force:true});
   refreshDay();
   prefetchAround();
 }
@@ -5018,9 +5720,118 @@ function stopHero(){
   if(currentBar){currentBar.destroy();currentBar=null;}
 }
 
+const SHORT_WD={'Понедельник':'Пн','Вторник':'Вт','Среда':'Ср','Четверг':'Чт','Пятница':'Пт','Суббота':'Сб','Воскресенье':'Вс'};
+function shortWeekday(wd){
+  return SHORT_WD[wd]||String(wd||'').slice(0,2);
+}
+
+function updateWeekTop(wk){
+  if(!DAY)return;
+  const m=CACHE.meta;
+  DAY.h1.textContent='Расписание';
+  const parts=[];
+  if(wk&&wk.week)parts.push(wk.week);
+  if(m&&m.city)parts.push(m.city+(m.weather?' '+cleanWeather(m.weather):''));
+  else if(m&&m.weather)parts.push(cleanWeather(m.weather));
+  const txt=parts.filter(Boolean).join(' · ');
+  DAY.sub.textContent=txt;
+  DAY.sub.style.display=txt?'':'none';
+}
+
+function openWeekCell(day,lessons){
+  const off=Number(day.off)||0;
+  jumpToDay(off);
+  if(lessons&&lessons.length){
+    setTimeout(()=>openLessonSheet(lessons[0],getDay(S.off,S.sg)),90);
+  }
+}
+
+/* Неделя одним экраном: столбцы — дни, строки — номера пар. */
+function buildWeekGrid(wk){
+  const days=wk&&Array.isArray(wk.days)?wk.days:null;
+  if(!days){
+    return el('div','empty-card',S.offline
+      ?'Этой недели нет в офлайн-кеше. Подключись к интернету — она обновится сама.'
+      :'Загрузка недели…');
+  }
+  const wrap=el('div','week-wrap');
+  const grid=el('div','week-grid');
+  grid.append(el('div','week-corner',''));
+  days.forEach(day=>{
+    const b=el('button','week-dayhead ripple'+(day.today?' today':''));
+    b.type='button';
+    b.setAttribute('aria-label',(day.weekday||'')+' '+day.date+', открыть день');
+    b.append(el('span','week-wd',shortWeekday(day.weekday)),
+             el('span','week-dd',day.date||''));
+    b.onclick=()=>jumpToDay(day.off);
+    grid.append(b);
+  });
+  let maxP=1;
+  days.forEach(day=>(day.lessons||[]).forEach(l=>{maxP=Math.max(maxP,Number(l.pair)||0)}));
+  maxP=Math.max(5,Math.min(8,maxP));
+  const byDay=days.map(day=>{
+    const map={};
+    (day.lessons||[]).forEach(l=>{
+      const p=Number(l.pair)||0;
+      if(!p)return;
+      (map[p]||(map[p]=[])).push(l);
+    });
+    return map;
+  });
+  for(let p=1;p<=maxP;p++){
+    grid.append(el('div','week-pair',String(p)));
+    days.forEach((day,di)=>{
+      const items=byDay[di][p]||[];
+      const cell=el('button','week-cell ripple'+(day.today?' today':'')+(items.length?'':' empty'));
+      cell.type='button';
+      const label=items.length?items.map(displaySubject).join(', '):'нет пары';
+      cell.setAttribute('aria-label',(day.date||'')+', '+p+' пара: '+label);
+      if(items.length){
+        if(items.every(l=>l.cancelled))cell.classList.add('cancelled');
+        if(items.some(l=>l.changed))cell.classList.add('changed');
+        items.slice(0,2).forEach(l=>{
+          const line=el('span','week-subj',displaySubject(l)||'—');
+          if(l.cancelled)line.classList.add('off');
+          cell.append(line);
+        });
+        if(items.length>2)cell.append(el('span','week-more','+'));
+      }
+      const all=items.slice();
+      cell.onclick=()=>{
+        if(!all.length){jumpToDay(day.off);return}
+        openWeekCell(day,all);
+      };
+      grid.append(cell);
+    });
+  }
+  wrap.append(grid,el('div','week-hint','Нажми на день или пару — откроется подробнее.'));
+  return wrap;
+}
+
+function paintWeek(dir,opts){
+  opts=opts||{};
+  if(!DAY||S.tab!=='day')return;
+  const wk=getWeek(S.week,S.sg);
+  updateWeekTop(wk);
+  paintDayNavCenter();
+  const s=sig({w:S.week,g:S.sg,r:wk?wk.range:null,d:wk?wk.days:null,x:S.offline});
+  if(s===DAY.wsig&&!opts.force)return;
+  DAY.wsig=s;
+  const block=buildWeekGrid(wk);
+  if(opts.animate&&dir){
+    sharedAxis(DAY.weekHost,block,dir);
+  }else if(opts.soft&&!DAY.weekHost._cur){
+    sharedAxis(DAY.weekHost,block,0);
+  }else{
+    DAY.weekHost.replaceChildren(block);
+    DAY.weekHost._cur=block;
+  }
+}
+
 function paintDay(dir,opts){
   opts=opts||{};
   if(!DAY||S.tab!=='day')return;
+  if(S.view==='week'){paintWeek(dir,opts);return}
   const m=CACHE.meta;
   const dy=getDay(S.off,S.sg);
   const nx=S.off===0?getNext(S.sg):null;
@@ -5179,13 +5990,29 @@ function switchTab(tab,opts){
 
 async function refreshDay(){
   if(S.tab!=='day'||!S.key)return;
+  if(S.view==='week'){
+    const off=S.week,sg=S.sg;
+    try{
+      const jobs=[fetchWeek(off,sg)];
+      if(!CACHE.meta)jobs.push(fetchMeta());
+      await Promise.all(jobs);
+      if(S.tab!=='day'||S.view!=='week'||S.week!==off||S.sg!==sg)return;
+      paintDay(0,{soft:true});
+    }catch(e){
+      if(S.tab==='day'&&S.view==='week'&&S.week===off&&S.sg===sg){
+        if(S.offline)paintDay(0,{soft:true});
+        onError(e);
+      }
+    }
+    return;
+  }
   const off=S.off,sg=S.sg;
   try{
     const jobs=[fetchDay(off,sg)];
     if(!CACHE.meta)jobs.push(fetchMeta());
     if(off===0)jobs.push(fetchNext(sg).catch(()=>null));
     await Promise.all(jobs);
-    if(S.tab!=='day'||S.off!==off||S.sg!==sg)return;
+    if(S.tab!=='day'||S.view!=='day'||S.off!==off||S.sg!==sg)return;
     maybePreloadImages();
     paintDay(0,{soft:true});
   }catch(e){
@@ -5225,6 +6052,13 @@ function prefetchAround(){
   if(!S.key||S.tab!=='day')return;
   if(!CACHE.meta)fetchMeta().catch(()=>{});
   const sg=S.sg;
+  if(S.view==='week'){
+    [-1,1,2].forEach(d=>{
+      const off=S.week+d;
+      if(off>=-4&&off<=4&&!getWeek(off,sg))fetchWeek(off,sg).catch(()=>{});
+    });
+    return;
+  }
   [1,-1,2].forEach(d=>{
     const off=S.off+d;
     if(!getDay(off,sg))fetchDay(off,sg).catch(()=>{});
@@ -5306,22 +6140,32 @@ function boot(){
 
 
 /* ─── Калькулятор среднего балла ────────────────────────────────────── */
-const CALC={root:null,g:[],target:4.5,shown:0,raf:0,keyHandler:null,els:null};
+const CALC={root:null,g:[],target:4.5,shown:0,raf:0,keyHandler:null,els:null,weight:1};
+function calcNorm(it){
+  if(it&&typeof it==='object'){
+    const g=Number(it.g),w=Number(it.w);
+    return (g>=2&&g<=5)?{g:g,w:(w>=1&&w<=10?Math.round(w):1)}:null;
+  }
+  const g=Number(it);
+  return (g>=2&&g<=5)?{g:g,w:1}:null;
+}
 function calcLoad(){
   try{
     const a=JSON.parse(ls('calc:g')||'[]');
-    return Array.isArray(a)?a.map(Number).filter(x=>x>=2&&x<=5):[];
+    return Array.isArray(a)?a.map(calcNorm).filter(Boolean):[];
   }catch(e){return[]}
 }
-function calcSave(){ls('calc:g',JSON.stringify(CALC.g));ls('calc:t',String(CALC.target))}
+function calcSave(){ls('calc:g',JSON.stringify(CALC.g));ls('calc:t',String(CALC.target));ls('calc:w',String(CALC.weight))}
 function fmtAvg(v){return v.toFixed(2).replace('.',',')}
 function calcColor(avg,n){
   if(!n)return 'var(--md-sys-color-on-surface-variant)';
   return avg>=4.5?'#5DD9A0':avg>=3.5?'#B7E36B':avg>=2.5?'#F0C75A':'#FF8A80';
 }
 function calcStats(){
-  const n=CALC.g.length,sum=CALC.g.reduce((a,b)=>a+b,0);
-  return {n,sum,avg:n?sum/n:0};
+  const n=CALC.g.length;
+  let sum=0,units=0;
+  CALC.g.forEach(it=>{sum+=it.g*it.w;units+=it.w});
+  return {n,sum,units,avg:units?sum/units:0};
 }
 function calcAnimate(to){
   cancelAnimationFrame(CALC.raf);
@@ -5335,7 +6179,7 @@ function calcAnimate(to){
   CALC.raf=requestAnimationFrame(step);
 }
 function calcNeed(){
-  const {n,sum,avg}=calcStats();
+  const {n,sum,units,avg}=calcStats();
   const t=CALC.target;
   const box=CALC.els.need;
   let html;
@@ -5343,11 +6187,11 @@ function calcNeed(){
   else if(avg>=t-1e-9)html='Цель <b>'+fmtAvg(t)+'</b> уже достигнута ✓';
   else if(t>=5)html='Чтобы получить 5,00, нужны только пятёрки — текущие оценки уже не исправить.';
   else{
-    const k5=Math.ceil((t*n-sum)/(5-t)-1e-9);
-    html='До <b>'+fmtAvg(t)+'</b> нужно ещё: <b>'+k5+' × «5»</b>';
+    const k5=Math.ceil((t*units-sum)/(5-t)-1e-9);
+    html='До <b>'+fmtAvg(t)+'</b> нужно ещё: <b>'+k5+' '+plural(k5,'единица','единицы','единиц')+' «5»</b>';
     if(t<4){
-      const k4=Math.ceil((t*n-sum)/(4-t)-1e-9);
-      html+=' или <b>'+k4+' × «4»</b>';
+      const k4=Math.ceil((t*units-sum)/(4-t)-1e-9);
+      html+=' или <b>'+k4+' '+plural(k4,'единица','единицы','единиц')+' «4»</b>';
     }
   }
   if(box.dataset.h!==html){
@@ -5358,7 +6202,7 @@ function calcNeed(){
 }
 function calcUpdate(opts){
   const E=CALC.els;if(!E)return;
-  const {n,sum,avg}=calcStats();
+  const {n,sum,units,avg}=calcStats();
   const col=calcColor(avg,n);
   CALC.root.style.setProperty('--gc',col);
   calcAnimate(avg);
@@ -5368,10 +6212,10 @@ function calcUpdate(opts){
   if(prev!==E.round.textContent){E.round.classList.remove('bump');void E.round.offsetWidth;E.round.classList.add('bump')}
   const w=n?Math.max(0,Math.min(1,(avg-2)/3)):0;
   E.bar.style.width=(w*100)+'%';
-  E.sub.textContent=n?(n+' '+plural(n,'оценка','оценки','оценок')+' · сумма '+sum):'Пока нет оценок';
+  E.sub.textContent=n?(n+' '+plural(n,'оценка','оценки','оценок')+' · '+units+' '+plural(units,'единица','единицы','единиц')+' · баллов '+sum):'Пока нет оценок';
   [5,4,3,2].forEach(g=>{
-    const c=CALC.g.filter(x=>x===g).length;
-    E.dist[g].bar.style.width=(n?c/n*100:0)+'%';
+    const c=CALC.g.filter(x=>x.g===g).reduce((a,x)=>a+x.w,0); /* по единицам */
+    E.dist[g].bar.style.width=(units?c/units*100:0)+'%';
     E.dist[g].n.textContent=c;
   });
   E.undo.disabled=!n;E.clear.disabled=!n;
@@ -5386,20 +6230,21 @@ function plural(n,a,b,c){
   return (m>10&&m<20)?c:d===1?a:(d>1&&d<5)?b:c;
 }
 function calcAdd(g){
-  CALC.g.push(g);
+  CALC.g.push({g:g,w:CALC.weight||1});
   const E=CALC.els;
   const empty=E.chips.querySelector('.calc-empty');
   if(empty)empty.remove();
-  E.chips.append(calcChip(g,CALC.g.length-1));
+  E.chips.append(calcChip(CALC.g[CALC.g.length-1]));
   const last=E.chips.lastElementChild;
   if(last&&last.scrollIntoView)last.scrollIntoView({block:'nearest',behavior:'smooth'});
   calcUpdate();
   try{if(navigator.vibrate)navigator.vibrate(8)}catch(e){}
 }
-function calcChip(g){
-  const b=el('button','calc-chip g'+g,String(g));
+function calcChip(it){
+  const g=it.g,w=it.w||1;
+  const b=el('button','calc-chip g'+g,w>1?(String(g)+'×'+w):String(g));
   b.type='button';
-  b.setAttribute('aria-label','Удалить оценку '+g);
+  b.setAttribute('aria-label','Удалить оценку '+g+(w>1?', вес '+w:''));
   b.onclick=()=>{
     if(b.classList.contains('gone'))return;
     const idx=Array.prototype.indexOf.call(CALC.els.chips.querySelectorAll('.calc-chip:not(.gone)'),b);
@@ -5442,6 +6287,8 @@ function openCalc(){
   CALC.g=calcLoad();
   const tt=Number(ls('calc:t'));
   CALC.target=[3,3.5,4,4.5,5].indexOf(tt)>=0?tt:4.5;
+  const sw=Number(ls('calc:w'));
+  CALC.weight=[1,2,3,4].indexOf(sw)>=0?sw:1;
   CALC.shown=0;
   const root=el('div','calc');
   root.setAttribute('role','dialog');root.setAttribute('aria-label','Калькулятор среднего балла');
@@ -5473,6 +6320,22 @@ function openCalc(){
     keys.append(k);
   });
 
+  const wrow=el('div','calc-weights');
+  wrow.append(el('div','calc-weight-label','Единиц (вес):'));
+  const wbtns=el('div','calc-weight-btns');
+  [1,2,3,4].forEach(w=>{
+    const b=el('button','calc-tchip'+(w===CALC.weight?' on':''),'×'+w);
+    b.type='button';
+    b.setAttribute('aria-label','Вес '+w+' единиц'+(w===1?'а':'ы'));
+    b.onclick=()=>{
+      CALC.weight=w;
+      wbtns.querySelectorAll('.calc-tchip').forEach(x=>x.classList.toggle('on',x===b));
+      calcSave();
+    };
+    wbtns.append(b);
+  });
+  wrow.append(wbtns);
+
   const chips=el('div','calc-chips');
   const dist=el('div','calc-card');
   const D={};
@@ -5501,13 +6364,13 @@ function openCalc(){
   const need=el('div','calc-need');
   tcard.append(tw,need);
 
-  body.append(hero,keys,el('div','calc-sec','Оценки · нажмите, чтобы удалить'),chips,
-    el('div','calc-sec','Распределение'),dist,el('div','calc-sec','Цель'),tcard);
+  body.append(hero,keys,wrow,el('div','calc-sec','Оценки · нажмите, чтобы удалить'),chips,
+    el('div','calc-sec','Распределение (единицы)'),dist,el('div','calc-sec','Цель'),tcard);
   root.append(head,body);
   document.body.append(root);
   CALC.root=root;
   CALC.els={avg,round,sub,bar,chips,dist:D,need,undo,clear};
-  CALC.g.forEach(g=>chips.append(calcChip(g)));
+  CALC.g.forEach(it=>chips.append(calcChip(it)));
   calcUpdate({silent:true});
   close.onclick=closeCalc;
   undo.onclick=calcUndo;
@@ -5593,8 +6456,10 @@ window.__back=()=>{
 
 applyThemeColor(accentHex());
 boot();
-/* при каждом заходе с интернетом: свежий снимок на 2 дня вперёд, старый удаляется */
+/* при каждом заходе с интернетом: свежий снимок на три недели, старый удаляется */
 syncSnapshot(true).then(ok=>{if(ok)refreshCurrent()});
+/* и тихая проверка обновления веб-части */
+setTimeout(()=>checkUpdate(false),1500);
 setInterval(()=>{
   if(document.hidden||!S.key)return;
   refreshCurrent();
